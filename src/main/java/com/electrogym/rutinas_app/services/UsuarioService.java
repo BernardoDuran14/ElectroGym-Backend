@@ -3,18 +3,25 @@ package com.electrogym.rutinas_app.services;
 import com.electrogym.rutinas_app.entities.Usuario;
 import com.electrogym.rutinas_app.repositories.UsuarioRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.util.List;
 
-@Service // Le dice a Spring que esta clase contiene la lógica de negocio
+@Service
 public class UsuarioService {
 
-    @Autowired // Conecta automáticamente con el repositorio que ya creaste
+    @Autowired
     private UsuarioRepository usuarioRepository;
 
+    @Autowired
+    private PasswordEncoder passwordEncoder; // Inyectamos el encriptador
+
     public Usuario registrar(Usuario usuario) {
-        // Lógica: Antes de guardar, le asignamos la fecha de hoy
+        // Encriptamos la contraseña antes de guardar en la BD
+        String passwordEncriptada = passwordEncoder.encode(usuario.getPassword());
+        usuario.setPassword(passwordEncriptada);
+
         usuario.setFechaRegistro(LocalDate.now());
         usuario.setEstado(true);
         return usuarioRepository.save(usuario);
@@ -22,5 +29,9 @@ public class UsuarioService {
 
     public List<Usuario> obtenerTodos() {
         return usuarioRepository.findAll();
+    }
+
+    public Usuario buscarPorEmail(String email) {
+        return usuarioRepository.findByEmail(email);
     }
 }

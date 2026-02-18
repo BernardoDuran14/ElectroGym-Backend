@@ -24,4 +24,9 @@ public class UsuarioController {
     public Usuario guardar(@RequestBody Usuario usuario) {
         return usuarioService.registrar(usuario);
     }
+
+    @PostMapping("/registrar")
+    public Usuario registrar(@RequestBody Usuario usuario) {
+        return usuarioService.registrar(usuario);
+    }
 }
